@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Modules\Auth\Models\SuperAdmin;
+use Spatie\Permission\Models\Role;
 
 class RolesAndPermissionSeeder extends Seeder
 {
@@ -20,6 +20,11 @@ class RolesAndPermissionSeeder extends Seeder
             'Teacher',
             'SuperAdmin',
         ];
+
+        
+        foreach ($roles as $role) {
+            Role::firstOrCreate(['name' => $role, 'guard_name' => 'web']);
+        }
 
         $superAdminUser = SuperAdmin::updateOrCreate([
             'email' => 'shokrymansor123@gmail.com',
