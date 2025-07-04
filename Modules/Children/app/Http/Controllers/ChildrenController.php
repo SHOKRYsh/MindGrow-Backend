@@ -44,8 +44,9 @@ class ChildrenController extends Controller
 
         $user->setRelation('children', $children);
 
-        return $this->respondOk($user->load('children.child'), 'Children fetched successfully.');
+        return $this->respondOk($user, 'Children fetched successfully.');
     }
+
 
     public function attach(Request $request)
     {
