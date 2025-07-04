@@ -4,7 +4,7 @@ namespace Modules\Auth\Services;
 
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-use Modules\Auth\Models\ChildParent;
+use Modules\Children\Models\ChildParent;
 use Modules\Auth\Models\SuperAdmin;
 use Modules\Auth\Models\User;
 use Spatie\Permission\Models\Role;

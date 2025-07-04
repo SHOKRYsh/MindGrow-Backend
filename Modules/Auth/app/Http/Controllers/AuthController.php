@@ -5,6 +5,7 @@ namespace Modules\Auth\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Modules\Auth\Http\Requests\LoginRequest;
 use Modules\Auth\Http\Requests\RegisterRequest;
 use Modules\Auth\Models\User;
@@ -24,6 +25,13 @@ class AuthController extends Controller
 
     public function register(RegisterRequest $request)
     {
+        $token = $request->bearerToken();
+        if ($token) {
+            $accessToken = \Laravel\Sanctum\PersonalAccessToken::findToken($token);
+            if ($accessToken) {
+                Auth::login($accessToken->tokenable);
+            }
+        }
         $data = $request->validated();
         $user = $this->authService->register($data);
         if($user)

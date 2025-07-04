@@ -1,11 +1,12 @@
 <?php
 
-namespace Modules\Auth\Models;
+namespace Modules\Children\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Http\Traits\ArchiveTrait;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Modules\Auth\Models\User;
 
 class ChildParent extends Model
 {

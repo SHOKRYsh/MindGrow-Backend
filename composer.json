@@ -28,7 +28,8 @@
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/",
-            "Modules\\Auth\\": "Modules/Auth/app"
+            "Modules\\Auth\\": "Modules/Auth/app",
+            "Modules\\Children\\": "Modules/Children/app"
         }
     },
     "autoload-dev": {

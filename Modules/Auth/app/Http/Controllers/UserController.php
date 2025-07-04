@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
-use Modules\Auth\Models\ChildParent;
+use Modules\Children\Models\ChildParent;
 use Modules\Auth\Models\User;
 use Modules\Auth\Services\WhatsappService;
 use Spatie\Activitylog\Models\Activity;
