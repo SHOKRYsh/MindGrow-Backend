@@ -7,6 +7,8 @@ use Modules\Task\Http\Controllers\TaskController;
 Route::prefix('tasks')->middleware('auth:sanctum')->group(function () {
 
     Route::middleware('role:Parent')->group(function () {
+        Route::get('/child-summary', [TaskController::class, 'childTaskSummary']);
+        
         Route::get('/my-tasks', [TaskController::class, 'myTasks']);
         Route::get('/{id}', [TaskController::class, 'show']);
         Route::post('/', [TaskController::class, 'store']);

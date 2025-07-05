@@ -5,6 +5,7 @@ namespace Modules\Task\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Modules\Auth\Models\User;
 use Modules\Children\Models\ChildParent;
 use Modules\Task\Models\ChildTask;
@@ -234,4 +235,60 @@ class TaskController extends Controller
         return $this->respondOk(null, "Transferred {$request->amount} successfully to {$child->name}'s wallet.");
     }
 
+    public function childTaskSummary()
+    {
+        $parentId = Auth::id();
+
+        $children = ChildParent::with('child')
+            ->where('parent_id', $parentId)
+            ->get();
+
+        $summary = [];
+
+        foreach ($children as $relation) {
+            $childId = $relation->child_id;
+            $childName = $relation->child->name;
+            $childWallet=$relation->child->wallet;
+
+            $completedCount = ChildTask::whereHas('task', function ($q) use ($parentId) {
+                    $q->where('parent_id', $parentId);
+                })
+                ->where('child_id', $childId)
+                ->where('status', 'Completed')
+                ->count();
+
+            $pendingCount = ChildTask::whereHas('task', function ($q) use ($parentId) {
+                    $q->where('parent_id', $parentId);
+                })
+                ->where('child_id', $childId)
+                ->where('status','Pending')
+                ->count();
+
+            $rejectedCount = ChildTask::whereHas('task', function ($q) use ($parentId) {
+                    $q->where('parent_id', $parentId);
+                })
+                ->where('child_id', $childId)
+                ->where('status', 'Rejected')
+                ->count();
+
+            $approvedCount = ChildTask::whereHas('task', function ($q) use ($parentId) {
+                    $q->where('parent_id', $parentId);
+                })
+                ->where('child_id', $childId)
+                ->where('status', 'Approved')
+                ->count();
+
+            $summary[] = [
+                'child_id'  => $childId,
+                'child_name' => $childName,
+                'child_wallet' => $childWallet,
+                'approved'  => $approvedCount,
+                'completed' => $completedCount,
+                'rejected'  => $rejectedCount,
+                'pending'   => $pendingCount,
+            ];
+        }
+
+        return $this->respondOk($summary, 'Child task stats fetched successfully.');
+    }
 }
