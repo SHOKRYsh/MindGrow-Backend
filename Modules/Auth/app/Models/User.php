@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Laravel\Sanctum\HasApiTokens;
 use Modules\Children\Models\ChildParent;
+use Modules\Store\Models\Store;
 use Spatie\Permission\Traits\HasPermissions;
 use Spatie\Permission\Traits\HasRoles;
 use Spatie\Activitylog\Traits\CausesActivity;
@@ -49,4 +50,8 @@ class User extends Authenticatable implements \Illuminate\Contracts\Auth\Access\
         return $this->hasMany(ChildParent::class, 'child_id');
     }
 
+    public function store()
+    {
+        return $this->hasOne(Store::class, 'user_id');
+    }
 }

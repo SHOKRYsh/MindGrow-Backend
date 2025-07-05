@@ -31,6 +31,8 @@
             "Modules\\Auth\\": "Modules/Auth/app",
             "Modules\\Children\\": "Modules/Children/app",
             "Modules\\Task\\": "Modules/Task/app",
+            "Modules\\Store\\": "Modules/Store/app",
+            "Modules\\Order\\": "Modules/Order/app",
             "Modules\\Payment\\": "Modules/Payment/app"
         }
     },

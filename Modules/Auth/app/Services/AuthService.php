@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Storage;
 use Modules\Children\Models\ChildParent;
 use Modules\Auth\Models\SuperAdmin;
 use Modules\Auth\Models\User;
+use Modules\Store\Models\Store;
 use Spatie\Permission\Models\Role;
 
 class AuthService
@@ -47,6 +48,41 @@ class AuthService
             }
         }
 
+        if($user->hasRole('Seller'))
+        {
+            $logoPath = null;
+            if (isset($data['logo'])) {
+                $logoName = 'StoreLogo_' . time() . '.' . $data['logo']->getClientOriginalExtension();
+                $path = $data['logo']->storeAs('Stores/Logos', $logoName, 'public');
+                $logoPath = Storage::url($path);
+            }
+
+            $registryPath = null;
+            if (isset($data['commercial_registry'])) {
+                $registryName = 'CommercialRegistry_' . time() . '.' . $data['commercial_registry']->getClientOriginalExtension();
+                $path = $data['commercial_registry']->storeAs('Stores/Registries', $registryName, 'public');
+                $registryPath = Storage::url($path);
+            }
+
+            $nationalIdPath = null;
+            if (isset($data['national_id'])) {
+                $nidName = 'NationalID_' . time() . '.' . $data['national_id']->getClientOriginalExtension();
+                $path = $data['national_id']->storeAs('Stores/NationalIDs', $nidName, 'public');
+                $nationalIdPath = Storage::url($path);
+            }
+
+            Store::create([
+                'user_id'              => $user->id,
+                'store_name'           => $data['store_name'],
+                'store_description'    => $data['store_description'] ?? null,
+                'logo'                 => $logoPath,
+                'address'              => $data['address'] ?? null,
+                'commercial_registry'  => $registryPath,
+                'national_id'          => $nationalIdPath,
+                'is_active'            => false,
+            ]);
+        }
+
         return [
             'token' => $token,
             'user'  => $user,
@@ -70,6 +106,14 @@ class AuthService
             // if (!$user->otp_verified_at) {
             //     throw new \Exception('Your phone number is not verified. Please verify your OTP first.');
             // }
+            
+            if ($user->hasRole('Seller')) {
+                $user->load('store');
+                
+                if ( $user->store && !$user->store->is_active) {
+                    throw new \Exception('Your store is not active yet. Please contact admin.');
+                }
+            }
 
             $token = $user->createToken('auth_token')->plainTextToken;
             $user->load('roles');

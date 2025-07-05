@@ -2,5 +2,7 @@
     "Auth": true,
     "Children": true,
     "Task": true,
-    "Payment": true
+    "Payment": true,
+    "Store": true,
+    "Order": true
 }
