@@ -5,6 +5,7 @@ namespace Modules\Task\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Modules\Auth\Models\User;
 use Modules\Children\Models\ChildParent;
@@ -152,13 +153,28 @@ class TaskController extends Controller
             return $this->respondNotFound(null,'Insufficient balance.');
         }
 
-        $parent->wallet -= $childTask->task->reward_amount;
-        $child->wallet += $childTask->task->reward_amount;
+        DB::beginTransaction();
 
-        $parent->save();
-        $child->save();
+        try {
+            $childTask->update([
+                'status'      => 'Approved',
+                'approved_at' => now()
+            ]);
 
-        return $this->respondOk($childTask,'Task approved and reward transferred.');
+            $parent->wallet -= $childTask->task->reward_amount;
+            $child->wallet  += $childTask->task->reward_amount;
+
+            $parent->save();
+            $child->save();
+
+            DB::commit(); 
+
+            return $this->respondOk($childTask, 'Task approved and reward transferred.');
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return $this->respondServerError(null, 'An error occurred while approving the task. Please try again.');
+        }
     }
 
     public function rejectTask(Request $request, $task_id)
@@ -226,13 +242,24 @@ class TaskController extends Controller
         if ($parent->wallet < $request->amount) {
             return $this->respondNotFound(null, 'Insufficient balance.');
         }
-        $parent->wallet -= $request->amount;
-        $child->wallet += $request->amount;
 
-        $parent->save();
-        $child->save();
+        DB::beginTransaction();
+        try {
+            $parent->wallet -= $request->amount;
+            $child->wallet  += $request->amount;
 
-        return $this->respondOk(null, "Transferred {$request->amount} successfully to {$child->name}'s wallet.");
+            $parent->save();
+            $child->save();
+
+            DB::commit();
+
+            return $this->respondOk(null, "Transferred {$request->amount} successfully to {$child->name}'s wallet.");
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return $this->respondServerError(null, 'An error occurred while transferring the amount. Please try again.');
+        }
+
     }
 
     public function childTaskSummary()
