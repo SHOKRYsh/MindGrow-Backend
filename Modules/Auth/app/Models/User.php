@@ -31,6 +31,7 @@ class User extends Authenticatable implements \Illuminate\Contracts\Auth\Access\
         'otp_verified_at',
         'otp_expires_at',
         'otp_attempts',
+        'wallet'
     ];
 
     protected $hidden = [

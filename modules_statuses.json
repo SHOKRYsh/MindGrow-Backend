@@ -1,4 +1,6 @@
 {
     "Auth": true,
-    "Children": true
+    "Children": true,
+    "Task": true,
+    "Payment": true
 }
