@@ -65,7 +65,7 @@ class TaskController extends Controller
             ->toArray();
 
         if (count($validChildren) !== count($request->children)) {
-            return $this->respondForbidden(null, 'One or more selected children are not attached to you.');
+            return $this->respondNotFound(null, 'One or more selected children are not attached to you.');
         }
 
         $task = Task::create([
@@ -127,7 +127,7 @@ class TaskController extends Controller
         $task=Task::find($task_id);
         if($task->parent_id != Auth::id())
         {
-            return $this->respondForbidden(null, 'Unauthorized: You do not own this task.');
+            return $this->respondNotFound(null, 'Unauthorized: You do not own this task.');
         }
 
         $childTask = ChildTask::where('task_id', $task_id)->first();
@@ -173,7 +173,7 @@ class TaskController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return $this->respondServerError(null, 'An error occurred while approving the task. Please try again.');
+            return $this->respondNotFound(null, 'An error occurred while approving the task. Please try again.');
         }
     }
 
@@ -186,7 +186,7 @@ class TaskController extends Controller
         $task=Task::find($task_id);
         if($task->parent_id != Auth::id())
         {
-            return $this->respondForbidden(null, 'Unauthorized: You do not own this task.');
+            return $this->respondNotFound(null, 'Unauthorized: You do not own this task.');
         }
 
         $childTask = ChildTask::where('task_id', $task_id)->first();
@@ -195,7 +195,7 @@ class TaskController extends Controller
             return $this->respondNotFound(null, 'Child task not found.');
         }
         if ($childTask->task->parent_id !== Auth::id()) {
-            return $this->respondForbidden(null, 'Unauthorized: You do not own this task.');
+            return $this->respondNotFound(null, 'Unauthorized: You do not own this task.');
         }
         if($childTask->status == 'Approved' && $childTask->approved_at != null)
         {
@@ -236,7 +236,7 @@ class TaskController extends Controller
             ->exists();
 
         if (! $relationExists) {
-            return $this->respondForbidden(null, 'Unauthorized: This child is not attached to you.');
+            return $this->respondNotFound(null, 'Unauthorized: This child is not attached to you.');
         }
 
         if ($parent->wallet < $request->amount) {
@@ -257,7 +257,7 @@ class TaskController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return $this->respondServerError(null, 'An error occurred while transferring the amount. Please try again.');
+            return $this->respondNotFound(null, 'An error occurred while transferring the amount. Please try again.');
         }
 
     }
