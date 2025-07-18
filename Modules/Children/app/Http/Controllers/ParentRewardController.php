@@ -1,0 +1,106 @@
+<?php
+
+namespace Modules\Children\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Modules\Children\Models\ParentReward;
+
+class ParentRewardController extends Controller
+{
+    // List Rewards of parent
+    public function index(Request $request)
+    {
+        $query = ParentReward::where('user_id', Auth::id());
+
+        if ($request->has('title')) {
+            $query->where('title', 'like', '%' . $request->title . '%');
+        }
+
+        $rewards = $query->orderBy('created_at', 'desc')->paginate();
+        return $this->respondOk($rewards, 'Parent rewards fetched successfully.');
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'title' => 'required|string',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'description' => 'nullable|string',
+            'price' => 'required|integer|min:1',
+        ]);
+
+        $data = $request->only(['title', 'description', 'price']);
+        $data['user_id'] = Auth::id();
+
+        if ($request->hasFile('image')) {
+            $image = $request->file('image');
+            $imageName = 'reward_' . time() . '.' . $image->getClientOriginalExtension();
+            $path = $image->storeAs('ParentRewards', $imageName, 'public');
+            $data['image'] = $path;
+        }
+
+        $reward = ParentReward::create($data);
+        return $this->respondCreated($reward, 'Parent reward created successfully.');
+    }
+
+    public function show($id)
+    {
+        $reward = ParentReward::where('user_id', Auth::id())->find($id);
+        if (!$reward) {
+            return $this->respondNotFound(null, 'Reward not found or not attached to you.');
+        }
+        return $this->respondOk($reward, 'Parent reward fetched successfully.');
+    }
+
+    public function update(Request $request, $id)
+    {
+        $reward = ParentReward::where('user_id', Auth::id())->find($id);
+        if (!$reward) {
+            return $this->respondNotFound(null, 'Reward not found or not attached to you.');
+        }
+        $reward->update($request->all());
+        return $this->respondOk($reward, 'Parent reward updated successfully.');
+    }
+
+    public function destroy($id)
+    {
+        $reward = ParentReward::where('user_id', Auth::id())->find($id);
+        if (!$reward) {
+            return $this->respondNotFound(null, 'Reward not found or not attached to you.');
+        }
+        $reward->delete();
+        return $this->respondOk(null, 'Parent reward deleted successfully.');
+    }
+
+    //-------------------------------------------------------------------------------------
+
+    public function ListOrders(Request $request)
+    {
+        $parentId = Auth::id();
+        $orders = RewardOrder::whereHas('reward', function($query) use ($parentId) {
+            $query->where('user_id', $parentId);
+        });
+
+        if ($request->has('status')) {
+            $orders->where('status', $request->status);
+        }
+
+        $orders = $orders->orderBy('created_at', 'desc')->paginate();
+        return $this->respondOk($orders, 'Orders fetched successfully.');
+    }
+
+    public function deliverOrder($id)
+    {
+        $order = RewardOrder::findOrFail($id);
+        $order->status = 'Delivered';
+        $order->save();
+
+        $child = $order->child;
+        $child->stars -= $order->reward->price;
+        $child->save();
+
+        return $this->respondOk($order, 'Reward delivered successfully.');
+    }
+} 
