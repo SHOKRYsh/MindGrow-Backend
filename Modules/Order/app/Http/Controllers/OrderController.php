@@ -14,7 +14,7 @@ use Modules\Store\Models\Product;
 
 class OrderController extends Controller
 {
-  public function myOrders(Request $request)
+    public function myOrders(Request $request)
     {
         $query = Order::with(['items.product', 'store'])
             ->where('user_id', Auth::id());
@@ -218,7 +218,7 @@ class OrderController extends Controller
         }
 
         if (Auth::id() !== $order->store->user_id) {
-            return $this->respondForbidden(null, 'Unauthorized: You do not own this store.');
+            return $this->respondNotFound(null, 'Unauthorized: You do not own this store.');
         }
 
         if ($request->status === 'Approved') {
@@ -233,14 +233,14 @@ class OrderController extends Controller
         if ($request->status === 'Delivered') {
             return $this->deliverOrder($order);
         }
-     
+
         $order->status = $request->status;
         $order->save();
 
         return $this->respondOk($order, 'Order status updated successfully.');
     }
 
-    
+
     private function approveOrder($order_id)
     {
         $order = Order::with(['items.product', 'store'])->find($order_id);
@@ -252,7 +252,7 @@ class OrderController extends Controller
         if ($order->store->user_id !== Auth::id()) {
             return $this->respondNotFound(null, 'Unauthorized: You do not own this store.');
         }
-     
+
         if ($order->status !== 'Pending') {
             return $this->respondNotFound(null, 'Only pending orders can be approved.');
         }
@@ -281,7 +281,7 @@ class OrderController extends Controller
             return $this->respondNotFound(null, 'Something went wrong while approving the order.');
         }
     }
-    
+
 
     private function cancelOrder($order_id)
     {

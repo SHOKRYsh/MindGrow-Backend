@@ -25,13 +25,6 @@ class AuthController extends Controller
 
     public function register(RegisterRequest $request)
     {
-        $token = $request->bearerToken();
-        if ($token) {
-            $accessToken = \Laravel\Sanctum\PersonalAccessToken::findToken($token);
-            if ($accessToken) {
-                Auth::login($accessToken->tokenable);
-            }
-        }
         $data = $request->validated();
         $user = $this->authService->register($data);
         if($user)

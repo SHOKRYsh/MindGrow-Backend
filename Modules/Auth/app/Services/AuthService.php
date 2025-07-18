@@ -4,7 +4,6 @@ namespace Modules\Auth\Services;
 
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-use Modules\Children\Models\ChildParent;
 use Modules\Auth\Models\SuperAdmin;
 use Modules\Auth\Models\User;
 use Modules\Store\Models\Store;
@@ -38,15 +37,6 @@ class AuthService
 
         $token = $user->createToken('auth_token')->plainTextToken;
         $user->load('roles');
-
-        if (auth()->check() && auth()->user()->hasRole('Parent')) {
-            if ($user->hasRole('Child')) {
-                ChildParent::create([
-                    'parent_id' => auth()->id(),
-                    'child_id'  => $user->id,
-                ]);
-            }
-        }
 
         if($user->hasRole('Seller'))
         {
@@ -106,10 +96,10 @@ class AuthService
             // if (!$user->otp_verified_at) {
             //     throw new \Exception('Your phone number is not verified. Please verify your OTP first.');
             // }
-            
+
             if ($user->hasRole('Seller')) {
                 $user->load('store');
-                
+
                 if ( $user->store && !$user->store->is_active) {
                     throw new \Exception('Your store is not active yet. Please contact admin.');
                 }

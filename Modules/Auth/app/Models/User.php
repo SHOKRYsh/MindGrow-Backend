@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Laravel\Sanctum\HasApiTokens;
-use Modules\Children\Models\ChildParent;
 use Modules\Store\Models\Store;
 use Spatie\Permission\Traits\HasPermissions;
 use Spatie\Permission\Traits\HasRoles;
@@ -32,23 +31,14 @@ class User extends Authenticatable implements \Illuminate\Contracts\Auth\Access\
         'otp_verified_at',
         'otp_expires_at',
         'otp_attempts',
-        'wallet'
+        'wallet',
+        'date_of_birth',
     ];
 
     protected $hidden = [
         'password',
         'remember_token',
     ];
-
-    public function children()
-    {
-        return $this->hasMany(ChildParent::class, 'parent_id');
-    }
-
-    public function parents()
-    {
-        return $this->hasMany(ChildParent::class, 'child_id');
-    }
 
     public function store()
     {

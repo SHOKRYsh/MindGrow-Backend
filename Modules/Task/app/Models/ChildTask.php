@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Http\Traits\ArchiveTrait;
 use Modules\Auth\Models\User;
+use Modules\Children\Models\Child;
 
 class ChildTask extends Model
 {
@@ -27,7 +28,7 @@ class ChildTask extends Model
 
     public function child()
     {
-        return $this->belongsTo(User::class, 'child_id');
+        return $this->belongsTo(Child::class, 'child_id');
     }
 
     public function task()

@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('title');
             $table->text('description')->nullable();
             $table->decimal('reward_amount', 10, 2);
+            $table->enum('reward_type', ['stars', 'money'])->default('stars');
             $table->dateTime('due_date');
             $table->softDeletes();
             $table->timestamps();

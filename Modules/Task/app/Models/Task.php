@@ -17,6 +17,7 @@ class Task extends Model
         'title',
         'description',
         'reward_amount',
+        'reward_type',
         'due_date'
     ];
 

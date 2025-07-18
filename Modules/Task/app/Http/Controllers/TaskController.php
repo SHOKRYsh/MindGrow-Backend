@@ -6,9 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Modules\Auth\Models\User;
-use Modules\Children\Models\ChildParent;
+use Modules\Children\Models\Child;
 use Modules\Task\Models\ChildTask;
 use Modules\Task\Models\Task;
 
@@ -52,20 +50,21 @@ class TaskController extends Controller
             'title' => 'required|string',
             'description' => 'nullable|string',
             'reward_amount' => 'required|numeric|min:0',
+            'reward_type' => 'required|in:stars,money',
             'due_date' => 'required|date_format:Y-m-d H:i:s',
             'children' => 'required|array|min:1',
-            'children.*' => 'exists:users,id'
+            'children.*' => 'exists:children,id'
         ]);
 
         $parentId = Auth::id();
 
-        $validChildren = ChildParent::where('parent_id', $parentId)
-            ->whereIn('child_id', $request->children)
-            ->pluck('child_id')
+        $validChildren = Child::where('parent_id', $parentId)
+            ->whereIn('id', $request->children)
+            ->pluck('id')
             ->toArray();
 
         if (count($validChildren) !== count($request->children)) {
-            return $this->respondForbidden(null, 'One or more selected children are not attached to you.');
+            return $this->respondNotFound(null, 'One or more selected children are not attached to you.');
         }
 
         $task = Task::create([
@@ -73,6 +72,7 @@ class TaskController extends Controller
             'title' => $request->title,
             'description' => $request->description,
             'reward_amount' => $request->reward_amount,
+            'reward_type' => $request->reward_type,
             'due_date' => $request->due_date,
         ]);
 
@@ -83,7 +83,7 @@ class TaskController extends Controller
             ]);
         }
 
-        return $this->respondOk($task,'Task created successfully.');
+        return $this->respondOk($task->load('childTasks'),'Task created successfully.');
     }
 
     public function update(Request $request, $id)
@@ -124,21 +124,18 @@ class TaskController extends Controller
 
     public function approveTask($task_id)
     {
-        $task=Task::find($task_id);
-        if($task->parent_id != Auth::id())
-        {
-            return $this->respondForbidden(null, 'Unauthorized: You do not own this task.');
+        $task = Task::find($task_id);
+        if ($task->parent_id != Auth::id()) {
+            return $this->respondNotFound(null, 'Unauthorized: You do not own this task.');
         }
 
         $childTask = ChildTask::where('task_id', $task_id)->first();
-        if(!$childTask)
-        {
-            return $this->respondNotFound(null,'Child task not found.');
+        if (!$childTask) {
+            return $this->respondNotFound(null, 'Child task not found.');
         }
 
-        if($childTask->status == 'Approved' && $childTask->approved_at != null)
-        {
-            return $this->respondNotFound(null,'This task is approved yet, and the reward given.');
+        if ($childTask->status == 'Approved' && $childTask->approved_at != null) {
+            return $this->respondNotFound(null, 'This task is approved yet, and the reward given.');
         }
 
         $childTask->update([
@@ -149,28 +146,32 @@ class TaskController extends Controller
         $parent = $childTask->task->parent;
         $child = $childTask->child;
 
-        if ($parent->wallet < $childTask->task->reward_amount) {
-            return $this->respondNotFound(null,'Insufficient balance.');
+        // Use wallet or stars based on reward_type
+        if ($childTask->task->reward_type === 'money') {
+            if ($parent->wallet < $childTask->task->reward_amount) {
+                return $this->respondNotFound(null, 'Insufficient balance.');
+            }
         }
 
         DB::beginTransaction();
-
         try {
             $childTask->update([
                 'status'      => 'Approved',
                 'approved_at' => now()
             ]);
 
-            $parent->wallet -= $childTask->task->reward_amount;
-            $child->wallet  += $childTask->task->reward_amount;
+            if ($childTask->task->reward_type === 'money') {
+                $parent->wallet -= $childTask->task->reward_amount;
+                $child->wallet  += $childTask->task->reward_amount;
+            } else {
+                $child->stars = ($child->stars ?? 0) + $childTask->task->reward_amount;
+            }
 
             $parent->save();
             $child->save();
 
-            DB::commit(); 
-
+            DB::commit();
             return $this->respondOk($childTask, 'Task approved and reward transferred.');
-
         } catch (\Exception $e) {
             DB::rollBack();
             return $this->respondServerError(null, 'An error occurred while approving the task. Please try again.');
@@ -186,7 +187,7 @@ class TaskController extends Controller
         $task=Task::find($task_id);
         if($task->parent_id != Auth::id())
         {
-            return $this->respondForbidden(null, 'Unauthorized: You do not own this task.');
+            return $this->respondNotFound(null, 'Unauthorized: You do not own this task.');
         }
 
         $childTask = ChildTask::where('task_id', $task_id)->first();
@@ -195,7 +196,7 @@ class TaskController extends Controller
             return $this->respondNotFound(null, 'Child task not found.');
         }
         if ($childTask->task->parent_id !== Auth::id()) {
-            return $this->respondForbidden(null, 'Unauthorized: You do not own this task.');
+            return $this->respondNotFound(null, 'Unauthorized: You do not own this task.');
         }
         if($childTask->status == 'Approved' && $childTask->approved_at != null)
         {
@@ -224,19 +225,17 @@ class TaskController extends Controller
     public function transferToChild(Request $request)
     {
         $request->validate([
-            'child_id' => 'required|exists:users,id',
+            'child_id' => 'required|exists:children,id',
             'amount' => 'required|numeric|min:0.1'
         ]);
 
         $parent = Auth::user();
-        $child = User::find($request->child_id);
+        $child = Child::where('id', $request->child_id)
+            ->where('parent_id', $parent->id)
+            ->first();
 
-        $relationExists = ChildParent::where('parent_id', $parent->id)
-            ->where('child_id', $child->id)
-            ->exists();
-
-        if (! $relationExists) {
-            return $this->respondForbidden(null, 'Unauthorized: This child is not attached to you.');
+        if (!$child) {
+            return $this->respondNotFound(null, 'Unauthorized: This child is not attached to you.');
         }
 
         if ($parent->wallet < $request->amount) {
@@ -252,70 +251,58 @@ class TaskController extends Controller
             $child->save();
 
             DB::commit();
-
             return $this->respondOk(null, "Transferred {$request->amount} successfully to {$child->name}'s wallet.");
-
         } catch (\Exception $e) {
             DB::rollBack();
             return $this->respondServerError(null, 'An error occurred while transferring the amount. Please try again.');
         }
-
     }
 
     public function childTaskSummary()
     {
         $parentId = Auth::id();
-
-        $children = ChildParent::with('child')
-            ->where('parent_id', $parentId)
-            ->get();
-
+        $children = Child::where('parent_id', $parentId)->get();
         $summary = [];
-
-        foreach ($children as $relation) {
-            $childId = $relation->child_id;
-            $childName = $relation->child->name;
-            $childWallet=$relation->child->wallet;
-
+        foreach ($children as $child) {
+            $childId = $child->id;
+            $childName = $child->name;
+            $childWallet = $child->wallet;
+            $childStars = $child->stars;
             $completedCount = ChildTask::whereHas('task', function ($q) use ($parentId) {
                     $q->where('parent_id', $parentId);
                 })
                 ->where('child_id', $childId)
                 ->where('status', 'Completed')
                 ->count();
-
             $pendingCount = ChildTask::whereHas('task', function ($q) use ($parentId) {
                     $q->where('parent_id', $parentId);
                 })
                 ->where('child_id', $childId)
-                ->where('status','Pending')
+                ->where('status', 'Pending')
                 ->count();
-
             $rejectedCount = ChildTask::whereHas('task', function ($q) use ($parentId) {
                     $q->where('parent_id', $parentId);
                 })
                 ->where('child_id', $childId)
                 ->where('status', 'Rejected')
                 ->count();
-
             $approvedCount = ChildTask::whereHas('task', function ($q) use ($parentId) {
                     $q->where('parent_id', $parentId);
                 })
                 ->where('child_id', $childId)
                 ->where('status', 'Approved')
                 ->count();
-
             $summary[] = [
-                'child_id'  => $childId,
-                'child_name' => $childName,
-                'child_wallet' => $childWallet,
-                'approved'  => $approvedCount,
-                'completed' => $completedCount,
-                'rejected'  => $rejectedCount,
-                'pending'   => $pendingCount,
+                'child_id'    => $childId,
+                'child_name'  => $childName,
+                'child_wallet'=> $childWallet,
+                'child_stars' => $childStars,
+                'approved'    => $approvedCount,
+                'completed'   => $completedCount,
+                'rejected'    => $rejectedCount,
+                'pending'     => $pendingCount,
             ];
         }
-
         return $this->respondOk($summary, 'Child task stats fetched successfully.');
     }
 }

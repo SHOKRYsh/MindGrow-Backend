@@ -19,6 +19,16 @@ class ChildTaskController extends Controller
             $query->where('status', $request->status);
         }
 
+        if($request->filled('reward_type')){
+            $query->whereHas('task', function($query) use ($request){
+                $query->where('reward_type', $request->reward_type);
+            });
+        }
+
+        if($request->filled('created_at')){
+            $query->whereDate('created_at', $request->created_at);
+        }
+
         return $this->respondOk($query->paginate());
     }
 
