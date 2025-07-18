@@ -20,6 +20,7 @@ class Child extends Authenticatable implements \Illuminate\Contracts\Auth\Access
         'name',
         'gender',
         'date_of_birth',
+        'profile_image',
         'login_code',
         'wallet',
         'stars'

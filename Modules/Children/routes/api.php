@@ -5,6 +5,7 @@ use Modules\Children\Http\Controllers\ChildAuthController;
 use Modules\Children\Http\Controllers\ChildrenController;
 
 Route::post('/child-login', [ChildAuthController::class, 'login']);
+Route::post('/child-update-profile', [ChildAuthController::class, 'updateProfile'])->middleware('auth:sanctum') ;
 
 Route::middleware(['auth:sanctum','role:Parent'])->prefix('children')->group(function () {
     Route::get('/my-children', [ChildrenController::class, 'myChildren']);

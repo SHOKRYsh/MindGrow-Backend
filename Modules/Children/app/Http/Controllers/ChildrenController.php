@@ -5,6 +5,7 @@ namespace Modules\Children\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Modules\Auth\Models\User;
 use Modules\Children\Models\Child;
 
@@ -45,11 +46,19 @@ class ChildrenController extends Controller
             'name' => 'required|string',
             'gender' => 'required|in:male,female',
             'date_of_birth' => 'required|date',
+            'profile_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
 
         $parent = User::find(Auth::id());
 
         $loginCode = uniqid('child_', true);
+
+        if (isset($request['profile_image'])) {
+            $image = $request['profile_image'];
+            $imageName = 'Child_' . time() . '.' . $image->getClientOriginalExtension();
+            $path = $image->storeAs('Children', $imageName, 'public');
+            $request['profile_image'] = Storage::url($path);
+        }
 
         $child = Child::create([
             'parent_id' => $parent->id,
@@ -57,6 +66,7 @@ class ChildrenController extends Controller
             'gender' => $request->gender,
             'date_of_birth' => $request->date_of_birth,
             'login_code' => $loginCode,
+            'profile_image' => $request['profile_image'] ?? null,
         ]);
         $child->assignRole('Child');
         

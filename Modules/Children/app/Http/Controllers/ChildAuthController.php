@@ -5,6 +5,8 @@ namespace Modules\Children\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Modules\Children\Models\Child;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Auth;
 
 class ChildAuthController extends Controller
 {
@@ -21,5 +23,25 @@ class ChildAuthController extends Controller
 
         $token = $child->createToken('child-token')->plainTextToken;
         return $this->respondOk(['child' => $child, 'token' => $token], 'Login successful.');
+    }
+
+    public function updateProfile(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string',
+            'profile_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+        ]);
+
+        $child = Child::find(Auth::id());
+
+        if (isset($request['profile_image'])) {
+            $image = $request['profile_image'];
+            $imageName = 'Child_' . time() . '.' . $image->getClientOriginalExtension();
+            $path = $image->storeAs('Children', $imageName, 'public');
+            $request['profile_image'] = Storage::url($path);
+        }
+
+        $child->update($request->all());
+        return $this->respondOk($child, 'Profile updated successfully.');
     }
 } 
