@@ -125,7 +125,8 @@ class TaskController extends Controller
     public function approveTask($task_id)
     {
         $task = Task::find($task_id);
-        if ($task->parent_id != Auth::id()) {
+        if($task->parent_id != Auth::id())
+        {
             return $this->respondNotFound(null, 'Unauthorized: You do not own this task.');
         }
 
@@ -174,7 +175,7 @@ class TaskController extends Controller
             return $this->respondOk($childTask, 'Task approved and reward transferred.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return $this->respondServerError(null, 'An error occurred while approving the task. Please try again.');
+            return $this->respondNotFound(null, 'An error occurred while approving the task. Please try again.');
         }
     }
 
@@ -254,7 +255,7 @@ class TaskController extends Controller
             return $this->respondOk(null, "Transferred {$request->amount} successfully to {$child->name}'s wallet.");
         } catch (\Exception $e) {
             DB::rollBack();
-            return $this->respondServerError(null, 'An error occurred while transferring the amount. Please try again.');
+            return $this->respondNotFound(null, 'An error occurred while transferring the amount. Please try again.');
         }
     }
 
