@@ -18,7 +18,15 @@ class Task extends Model
         'description',
         'reward_amount',
         'reward_type',
-        'due_date'
+        'due_date',
+        'repeat',
+        'end_date',
+       
+    ];
+
+    protected $casts = [
+        'due_date' => 'datetime',
+        'end_date' => 'datetime',
     ];
 
     public function parent()

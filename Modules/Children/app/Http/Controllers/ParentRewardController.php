@@ -30,9 +30,12 @@ class ParentRewardController extends Controller
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'description' => 'nullable|string',
             'price' => 'required|integer|min:1',
+            'reward_message' => 'nullable|string',
+            'reusable_count' => 'nullable|integer|min:0',
+            'is_active' => 'nullable|boolean',
         ]);
 
-        $data = $request->only(['title', 'description', 'price']);
+        $data = $request->only(['title', 'description', 'price', 'reward_message', 'reusable_count', 'is_active']);
         $data['user_id'] = Auth::id();
 
         if ($request->hasFile('image')) {
@@ -57,11 +60,30 @@ class ParentRewardController extends Controller
 
     public function update(Request $request, $id)
     {
+        $request->validate([
+            'title' => 'nullable|string',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'description' => 'nullable|string',
+            'price' => 'nullable|integer|min:1',
+            'reward_message' => 'nullable|string',
+            'reusable_count' => 'nullable|integer|min:0',
+            'is_active' => 'nullable|boolean',
+        ]);
+
+        $data = $request->only(['title', 'description', 'price', 'reward_message', 'reusable_count', 'is_active']);
+
+        if ($request->hasFile('image')) {
+            $image = $request->file('image');
+            $imageName = 'reward_' . time() . '.' . $image->getClientOriginalExtension();
+            $path = $image->storeAs('ParentRewards', $imageName, 'public');
+            $data['image'] = $path;
+        }
+
         $reward = ParentReward::where('user_id', Auth::id())->find($id);
         if (!$reward) {
             return $this->respondNotFound(null, 'Reward not found or not attached to you.');
         }
-        $reward->update($request->all());
+        $reward->update($data);
         return $this->respondOk($reward, 'Parent reward updated successfully.');
     }
 

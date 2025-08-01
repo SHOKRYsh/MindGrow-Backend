@@ -14,8 +14,15 @@ class ParentReward extends Model
         'user_id',
         'title',
         'image',
+        'reward_message',
+        'reusable_count',
+        'is_active',
         'description',
         'price', 
+    ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
     ];
 
     public function parent()

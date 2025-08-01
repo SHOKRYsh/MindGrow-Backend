@@ -14,7 +14,7 @@ class RewardOrderController extends Controller
     public function ListRewards(Request $request)
     {
         $child = Auth::user();
-        $query = ParentReward::where('user_id', $child->parent_id);
+        $query = ParentReward::where('user_id', $child->parent_id)->where('is_active', true);
 
         if ($request->has('title')) {
             $query->where('title', 'like', '%' . $request->title . '%');
@@ -57,6 +57,11 @@ class RewardOrderController extends Controller
 
         if ($child->stars < $reward->price) {
             return $this->respondError(null, 'Not enough stars to order this reward.');
+        }
+
+        $orderCount = RewardOrder::where('child_id', $child->id)->where('parent_reward_id', $reward->id)->where('created_at', '>=', now()->startOfDay())->count();
+        if ($orderCount >= $reward->reusable_count) {
+            return $this->respondError(null, 'You have reached the maximum number of orders for this reward today.');
         }
 
         $order = RewardOrder::create([

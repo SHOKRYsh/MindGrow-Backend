@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Modules\Children\Models\Child;
 use Modules\Task\Models\ChildTask;
 use Modules\Task\Models\Task;
+use Illuminate\Support\Facades\Storage;
 
 class TaskController extends Controller
 {
@@ -44,6 +45,7 @@ class TaskController extends Controller
 
         return $this->respondOk($task, 'Task fetched successfully.');
     }
+
     public function store(Request $request)
     {
         $request->validate([
@@ -53,7 +55,10 @@ class TaskController extends Controller
             'reward_type' => 'required|in:stars,money',
             'due_date' => 'required|date_format:Y-m-d H:i:s',
             'children' => 'required|array|min:1',
-            'children.*' => 'exists:children,id'
+            'children.*' => 'exists:children,id',
+            'repeat' => 'nullable|in:daily,weekly,monthly,yearly',
+            'end_date' => 'nullable|date_format:Y-m-d H:i:s',
+           
         ]);
 
         $parentId = Auth::id();
@@ -74,6 +79,8 @@ class TaskController extends Controller
             'reward_amount' => $request->reward_amount,
             'reward_type' => $request->reward_type,
             'due_date' => $request->due_date,
+            'repeat' => $request->repeat,
+            'end_date' => $request->end_date,
         ]);
 
         foreach ($request->children as $childId) {
@@ -98,11 +105,15 @@ class TaskController extends Controller
             'title' => 'nullable|string',
             'description' => 'nullable|string',
             'reward_amount' => 'nullable|numeric|min:0',
-            'due_date' => 'nullable|date'
+            'due_date' => 'nullable|date',
+            'repeat' => 'nullable|in:daily,weekly,monthly,yearly',
+            'end_date' => 'nullable|date',
         ]);
 
+      
+
         $task->update($request->only([
-            'title', 'description', 'reward_amount', 'due_date'
+            'title', 'description', 'reward_amount', 'due_date', 'repeat', 'end_date'
         ]));
         $task->save();
 
