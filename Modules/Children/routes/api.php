@@ -18,7 +18,7 @@ Route::post('/child-update-profile', [ChildAuthController::class, 'updateProfile
 // Parent routes for managing rewards
 Route::middleware(['auth:sanctum','role:Parent'])->prefix('parent-rewards')->group(function () {
     Route::get('/', [ParentRewardController::class, 'index']);
-    Route::get('/{id}', [ParentRewardController::class, 'show']);
+    Route::get('/{id}', [ParentRewardController::class, 'show'])->where('id', '[0-9]+');
     Route::post('/', [ParentRewardController::class, 'store']);
     Route::post('/update/{id}', [ParentRewardController::class, 'update']);
     Route::delete('/{id}', [ParentRewardController::class, 'destroy']);
