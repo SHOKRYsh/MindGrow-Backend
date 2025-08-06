@@ -18,11 +18,13 @@ class ParentReward extends Model
         'reusable_count',
         'is_active',
         'description',
-        'price', 
+        'price',
+        'children_ids'
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'children_ids' => 'array'
     ];
 
     public function parent()
@@ -34,4 +36,9 @@ class ParentReward extends Model
     {
         return $this->hasMany(RewardOrder::class);
     }
-} 
+
+    public function assignedChildren()
+    {
+        return $this->parent->children()->whereIn('id', $this->children_ids ?? []);
+    }
+}

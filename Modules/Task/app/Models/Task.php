@@ -21,7 +21,7 @@ class Task extends Model
         'due_date',
         'repeat',
         'end_date',
-       
+
     ];
 
     protected $casts = [

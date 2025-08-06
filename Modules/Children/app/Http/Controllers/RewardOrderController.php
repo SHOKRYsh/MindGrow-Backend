@@ -7,15 +7,18 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Modules\Children\Models\RewardOrder;
 use Modules\Children\Models\ParentReward;
-use Modules\Children\Models\Child;
 
 class RewardOrderController extends Controller
 {
     public function ListRewards(Request $request)
     {
         $child = Auth::user();
-        $query = ParentReward::where('user_id', $child->parent_id)->where('is_active', true);
-
+        $query = ParentReward::where('user_id', $child->parent_id)
+            ->where('is_active', true)
+            ->where(function($q) use ($child) {
+                $q->whereNull('children_ids')
+                ->orWhereJsonContains('children_ids', (string)$child->id);
+            });
         if ($request->has('title')) {
             $query->where('title', 'like', '%' . $request->title . '%');
         }
@@ -41,7 +44,7 @@ class RewardOrderController extends Controller
         $orders = $query->orderBy('created_at', 'desc')->paginate();
         return $this->respondOk($orders, 'Reward orders fetched successfully.');
     }
-    
+
     public function store(Request $request)
     {
         $request->validate([
@@ -53,6 +56,10 @@ class RewardOrderController extends Controller
 
         if ($reward->user_id !== $child->parent_id) {
             return $this->respondError(null, 'This reward does not belong to your parent.');
+        }
+
+        if ($reward->children_ids !== null && !in_array($child->id, $reward->children_ids)) {
+            return $this->respondError(null, 'This reward is not available for you.');
         }
 
         if ($child->stars < $reward->price) {
@@ -72,4 +79,4 @@ class RewardOrderController extends Controller
 
         return $this->respondOk($order, 'Reward ordered successfully.');
     }
-} 
+}

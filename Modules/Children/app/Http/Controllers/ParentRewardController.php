@@ -20,6 +20,7 @@ class ParentRewardController extends Controller
         }
 
         $rewards = $query->orderBy('created_at', 'desc')->paginate();
+        $rewards->load(['assignedChildren']);
         return $this->respondOk($rewards, 'Parent rewards fetched successfully.');
     }
 
@@ -33,9 +34,11 @@ class ParentRewardController extends Controller
             'reward_message' => 'nullable|string',
             'reusable_count' => 'nullable|integer|min:0',
             'is_active' => 'nullable|boolean',
+            'children_ids' => 'nullable|array',
+            'children_ids.*' => 'exists:children,id,parent_id,'.Auth::id(),
         ]);
 
-        $data = $request->only(['title', 'description', 'price', 'reward_message', 'reusable_count', 'is_active']);
+        $data = $request->only(['title', 'description', 'price', 'reward_message', 'reusable_count', 'is_active', 'children_ids']);
         $data['user_id'] = Auth::id();
 
         if ($request->hasFile('image')) {
@@ -51,7 +54,7 @@ class ParentRewardController extends Controller
 
     public function show($id)
     {
-        $reward = ParentReward::where('user_id', Auth::id())->find($id);
+        $reward = ParentReward::where('user_id', Auth::id())->with(['assignedChildren'])->find($id);
         if (!$reward) {
             return $this->respondNotFound(null, 'Reward not found or not attached to you.');
         }
@@ -68,10 +71,20 @@ class ParentRewardController extends Controller
             'reward_message' => 'nullable|string',
             'reusable_count' => 'nullable|integer|min:0',
             'is_active' => 'nullable|boolean',
+            'children_ids' => 'nullable|array',
+            'children_ids.*' => 'exists:children,id,parent_id,'.Auth::id(),
         ]);
 
-        $data = $request->only(['title', 'description', 'price', 'reward_message', 'reusable_count', 'is_active']);
-
+        $data = $request->only([
+            'title',
+            'description',
+            'price',
+            'reward_message',
+            'reusable_count',
+            'is_active',
+            'children_ids'
+        ]);
+        
         if ($request->hasFile('image')) {
             $image = $request->file('image');
             $imageName = 'reward_' . time() . '.' . $image->getClientOriginalExtension();
@@ -126,4 +139,4 @@ class ParentRewardController extends Controller
 
         return $this->respondOk($order, 'Reward delivered successfully.');
     }
-} 
+}
