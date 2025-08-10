@@ -53,11 +53,13 @@ class ChildrenController extends Controller
 
         $loginCode = uniqid('child_', true);
 
-        if (isset($request['profile_image'])) {
-            $image = $request['profile_image'];
+        $profileImagePath = null;
+
+        if ($request->hasFile('profile_image')) {
+            $image = $request->file('profile_image');
             $imageName = 'Child_' . time() . '.' . $image->getClientOriginalExtension();
             $path = $image->storeAs('Children', $imageName, 'public');
-            $request['profile_image'] = Storage::url($path);
+            $profileImagePath = Storage::url($path);
         }
 
         $child = Child::create([
@@ -66,10 +68,10 @@ class ChildrenController extends Controller
             'gender' => $request->gender,
             'date_of_birth' => $request->date_of_birth,
             'login_code' => $loginCode,
-            'profile_image' => $request['profile_image'] ?? null,
+            'profile_image' => $profileImagePath,
         ]);
         $child->assignRole('Child');
-        
+
         return $this->respondOk($child, 'Child created successfully.');
     }
 }
