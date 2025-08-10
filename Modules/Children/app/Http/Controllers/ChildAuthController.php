@@ -25,6 +25,16 @@ class ChildAuthController extends Controller
         return $this->respondOk(['child' => $child, 'token' => $token], 'Login successful.');
     }
 
+    public function showProfile()
+    {
+        $childId= Auth::id();
+        $child = Child::with('parent')->find($childId);
+        if (!$child) {
+            return $this->respondNotFound(null, 'Child not found.');    
+        }
+        return $this->respondOk($child, 'Child profile fetched successfully.');
+    }
+
     public function updateProfile(Request $request)
     {
         $request->validate([

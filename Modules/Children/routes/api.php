@@ -14,6 +14,7 @@ Route::middleware(['auth:sanctum','role:Parent'])->prefix('children')->group(fun
 
 Route::post('/child-login', [ChildAuthController::class, 'login']);
 Route::post('/child-update-profile', [ChildAuthController::class, 'updateProfile'])->middleware('auth:sanctum') ;
+Route::get('/child-show-profile', [ChildAuthController::class, 'showProfile'])->middleware('auth:sanctum') ;
 
 // Parent routes for managing rewards
 Route::middleware(['auth:sanctum','role:Parent'])->prefix('parent-rewards')->group(function () {

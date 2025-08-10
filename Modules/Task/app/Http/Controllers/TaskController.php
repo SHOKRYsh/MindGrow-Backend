@@ -58,7 +58,7 @@ class TaskController extends Controller
             'children.*' => 'exists:children,id',
             'repeat' => 'nullable|in:daily,weekly,monthly,yearly',
             'end_date' => 'nullable|date_format:Y-m-d H:i:s',
-           
+
         ]);
 
         $parentId = Auth::id();
@@ -110,7 +110,7 @@ class TaskController extends Controller
             'end_date' => 'nullable|date',
         ]);
 
-      
+
 
         $task->update($request->only([
             'title', 'description', 'reward_amount', 'due_date', 'repeat', 'end_date'
@@ -278,6 +278,7 @@ class TaskController extends Controller
         foreach ($children as $child) {
             $childId = $child->id;
             $childName = $child->name;
+            $childProfileImage = $child->profile_image;
             $childWallet = $child->wallet;
             $childStars = $child->stars;
             $completedCount = ChildTask::whereHas('task', function ($q) use ($parentId) {
@@ -307,6 +308,7 @@ class TaskController extends Controller
             $summary[] = [
                 'child_id'    => $childId,
                 'child_name'  => $childName,
+                'child_profile_image'  => $childProfileImage,
                 'child_wallet'=> $childWallet,
                 'child_stars' => $childStars,
                 'approved'    => $approvedCount,
