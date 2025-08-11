@@ -36,9 +36,4 @@ class ParentReward extends Model
     {
         return $this->hasMany(RewardOrder::class);
     }
-
-    public function assignedChildren()
-    {
-        return $this->parent->children()->whereIn('id', $this->children_ids ?? []);
-    }
 }

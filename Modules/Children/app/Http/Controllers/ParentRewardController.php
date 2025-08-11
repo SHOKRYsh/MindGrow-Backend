@@ -15,14 +15,28 @@ class ParentRewardController extends Controller
     {
         $query = ParentReward::where('user_id', Auth::id());
 
-        if ($request->has('title')) {
+        if ($request->filled('title')) {
             $query->where('title', 'like', '%' . $request->title . '%');
         }
 
-        $rewards = $query->orderBy('created_at', 'desc')->paginate();
-        $rewards->load(['assignedChildren']);
+        $rewards = $query
+            ->with('parent')
+            ->orderBy('created_at', 'desc')
+            ->paginate();
+
+        $rewards->getCollection()->transform(function ($reward) {
+            $reward->assigned_children = $reward->parent
+                ? $reward->parent->children()
+                    ->whereIn('id', $reward->children_ids ?? [])
+                    ->get()
+                : collect();
+            unset($reward->parent);
+            return $reward;
+        });
+
         return $this->respondOk($rewards, 'Parent rewards fetched successfully.');
     }
+
 
     public function store(Request $request)
     {
