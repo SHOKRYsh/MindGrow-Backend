@@ -30,7 +30,7 @@ class ChildAuthController extends Controller
         $childId= Auth::id();
         $child = Child::with('parent')->find($childId);
         if (!$child) {
-            return $this->respondNotFound(null, 'Child not found.');    
+            return $this->respondNotFound(null, 'Child not found.');
         }
         return $this->respondOk($child, 'Child profile fetched successfully.');
     }
@@ -38,7 +38,7 @@ class ChildAuthController extends Controller
     public function updateProfile(Request $request)
     {
         $request->validate([
-            'name' => 'required|string',
+            'name' => 'nullable|string',
             'profile_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
 
@@ -54,4 +54,4 @@ class ChildAuthController extends Controller
         $child->update($request->all());
         return $this->respondOk($child, 'Profile updated successfully.');
     }
-} 
+}
