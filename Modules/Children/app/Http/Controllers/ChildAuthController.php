@@ -44,14 +44,19 @@ class ChildAuthController extends Controller
 
         $child = Child::find(Auth::id());
 
+        $data = $request->only(['name']);
         if (isset($request['profile_image'])) {
+            if ($child->profile_image && Storage::disk('public')->exists(str_replace('/storage/', '', $child->profile_image))) {
+                Storage::disk('public')->delete(str_replace('/storage/', '', $child->profile_image));
+            }
+
             $image = $request['profile_image'];
             $imageName = 'Child_' . time() . '.' . $image->getClientOriginalExtension();
             $path = $image->storeAs('Children', $imageName, 'public');
-            $request['profile_image'] = Storage::url($path);
+            $data['profile_image'] = Storage::url($path);
         }
 
-        $child->update($request->all());
+        $child->update($data);
         return $this->respondOk($child, 'Profile updated successfully.');
     }
 }
