@@ -33,7 +33,9 @@
             "Modules\\Task\\": "Modules/Task/app",
             "Modules\\Store\\": "Modules/Store/app",
             "Modules\\Order\\": "Modules/Order/app",
-            "Modules\\Payment\\": "Modules/Payment/app"
+            "Modules\\Payment\\": "Modules/Payment/app",
+            "Modules\\Teacher\\": "Modules/Teacher/app",
+            "Modules\\Admin\\": "Modules/Admin/app"
         }
     },
     "autoload-dev": {

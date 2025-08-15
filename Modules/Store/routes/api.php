@@ -8,7 +8,7 @@ use Modules\Store\Http\Controllers\StoreController;
 Route::prefix('store')->middleware('auth:sanctum')->group(function () {
     Route::get('/', [StoreController::class, 'index']);
     Route::get('/{id}', [StoreController::class, 'show']);
-    Route::post('/update', [StoreController::class, 'update'])->middleware('role:Seller');;
+    Route::post('/update', [StoreController::class, 'update'])->middleware('role:Seller');
     Route::post('/activate/{id}', [StoreController::class, 'activate'])->middleware('role:SuperAdmin');
 });
 

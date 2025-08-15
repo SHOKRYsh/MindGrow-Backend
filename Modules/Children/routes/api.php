@@ -8,8 +8,12 @@ use Modules\Children\Http\Controllers\RewardOrderController;
 
 Route::middleware(['auth:sanctum','role:Parent'])->prefix('children')->group(function () {
     Route::get('/my-children', [ChildrenController::class, 'myChildren']);
-    Route::get('/{child_id}', [ChildrenController::class, 'show']);
+    Route::get('/{child_id}', [ChildrenController::class, 'show'])->where('child_id', '[0-9]+');
     Route::post('/create', [ChildrenController::class, 'createChild']);
+    Route::post('/{child_id}/update', [ChildrenController::class, 'updateChild']);
+
+    Route::get('/assignments', [ChildrenController::class, 'getMyChildrenAssignments']);
+    Route::get('/teachers', [ChildrenController::class, 'getMyChildrenTeachers']);
 });
 
 Route::post('/child-login', [ChildAuthController::class, 'login']);

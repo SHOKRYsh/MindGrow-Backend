@@ -4,5 +4,7 @@
     "Task": true,
     "Payment": true,
     "Store": true,
-    "Order": true
+    "Order": true,
+    "Teacher": true,
+    "Admin": true
 }

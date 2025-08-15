@@ -4,6 +4,7 @@ namespace Modules\Auth\Services;
 
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Modules\Admin\Models\Subject;
 use Modules\Auth\Models\SuperAdmin;
 use Modules\Auth\Models\User;
 use Modules\Store\Models\Store;
